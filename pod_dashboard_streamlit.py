@@ -91,13 +91,8 @@ st.markdown(
 
 # ---------- Grand totals ----------
 total_hc = len(df)
-total_po = df["po"].sum() / 100000
-total_mg = df["margin"].sum() / 100000
 
-c1, c2, c3 = st.columns(3)
-c1.metric("Headcount", f"{total_hc:,}")
-c2.metric("Total PO Value (₹ L)", fmt_l(total_po))
-c3.metric("Total Margin (₹ L)", fmt_l(total_mg))
+st.metric("Headcount", f"{total_hc:,}")
 
 st.write("")
 
@@ -119,12 +114,10 @@ dim_col = DIMENSIONS[dim_label]
 # ---------- Aggregate blocks ----------
 agg = (
     df.groupby(dim_col)
-    .agg(hc=("name", "count"), po=("po", "sum"), margin=("margin", "sum"))
+    .agg(hc=("name", "count"))
     .reset_index()
     .sort_values("hc", ascending=False)
 )
-agg["po"] = agg["po"] / 100000
-agg["margin"] = agg["margin"] / 100000
 
 # ---------- Render blocks in a grid ----------
 N_COLS = 4
@@ -141,12 +134,10 @@ for chunk in rows_of_blocks:
                 f"""<div class="pod-card{' selected' if is_sel else ''}" style="border-left-color:{c};">
                     <div class="pod-card-title">{key}</div>
                     <div class="pod-card-row"><span>Headcount</span><span class="val">{int(r['hc'])}</span></div>
-                    <div class="pod-card-row"><span>PO Value (₹L)</span><span class="val">{fmt_l(r['po'])}</span></div>
-                    <div class="pod-card-row"><span>Margin (₹L)</span><span class="val">{fmt_l(r['margin'])}</span></div>
                 </div>""",
                 unsafe_allow_html=True,
             )
-            btn_label = "▲ Hide Raw" if is_sel else "▼ View Raw"
+            btn_label = "▲ Hide detail" if is_sel else "▼ View detail"
             if st.button(btn_label, key=f"btn_{dim_col}_{key}"):
                 st.session_state.selected = None if is_sel else key
                 st.rerun()
@@ -169,8 +160,8 @@ if st.session_state.selected:
 
     show = detail.rename(columns={
         "name": "Name", "designation": "Designation", "pod": "POD",
-        "bh": "BH", "domain": "Domain", "po": "PO (₹)", "margin": "Margin (₹)",
-    })[["Name", "Designation", "POD", "BH", "Domain", "PO (₹)", "Margin (₹)"]]
+        "bh": "BH", "domain": "Domain",
+    })[["Name", "Designation", "POD", "BH", "Domain"]]
 
     st.dataframe(show, use_container_width=True, hide_index=True)
 
