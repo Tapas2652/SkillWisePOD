@@ -146,7 +146,7 @@ for chunk in rows_of_blocks:
                 </div>""",
                 unsafe_allow_html=True,
             )
-            btn_label = "▲ Hide detail" if is_sel else "▼ View detail"
+            btn_label = "▲ Hide Raw" if is_sel else "▼ View Raw"
             if st.button(btn_label, key=f"btn_{dim_col}_{key}"):
                 st.session_state.selected = None if is_sel else key
                 st.rerun()
